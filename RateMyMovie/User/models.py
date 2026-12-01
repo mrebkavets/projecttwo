@@ -16,6 +16,7 @@ class User(AbstractUser):
 
 class Genre(models.Model):
     name = models.CharField(max_length=50, unique=True)
+    slug = models.SlugField(unique=True, default='', max_length=60)
 
     class Meta:
         ordering = ["name"]
@@ -26,7 +27,9 @@ class Genre(models.Model):
 
 class Movie(models.Model):
     title = models.CharField(max_length=200)
+    slug = models.SlugField(unique=True, default='', max_length=250)
     year = models.PositiveSmallIntegerField()
+    runtime_hour = models.PositiveBigIntegerField(default=0, null=True, blank=True)
     runtime_minutes = models.PositiveSmallIntegerField(null=True, blank=True)
     overview = models.TextField(blank=True)
     poster_url = models.ImageField(blank=True, upload_to='movie_posters/')

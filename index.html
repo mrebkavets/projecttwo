@@ -24,3 +24,23 @@
     </nav>
 </body>
 </html>
+
+
+
+from django.views.generic import DetailView
+from .models import Blog
+
+class BlogDetailView(DetailView):
+    model = Blog
+    template_name = 'blog/detail.html'
+    context_object_name = 'blog'
+    slug_field = 'slug'
+    slug_url_kwarg = 'slug'
+
+
+    from django.urls import path
+from .views import BlogDetailView
+
+urlpatterns = [
+    path('blog/<slug:slug>/', BlogDetailView.as_view(), name='blog_detail'),
+]
