@@ -21,7 +21,9 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
-from movies.models import Genre, Movie, Review   # change "movies" if your app has another name
+# "...models" = models.py of the app this command lives in (up from commands/ and management/),
+# so it works whatever the app is called (User, movies, ...)
+from ...models import Genre, Movie, Review
 
 # (title, year, runtime in minutes, [genres], overview)
 MOVIES = [
