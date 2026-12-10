@@ -1,74 +1,264 @@
 {% extends "base.html" %}
 {% load static %}
 
+{% block content %}
+<style>
+  /* The featured strip and genre chips are now links instead of JavaScript buttons */
+  .spot-strip a { text-decoration: none; color: inherit; }
+  a.chip { text-decoration: none; display: inline-block; }
+</style>
+
+<div id="homePage">
+
+  <!-- ================================================================
+       SPOTLIGHT HERO (sample movie: Spirited Away)
+       ================================================================ -->
+  <header class="spot" id="spot" style="--hue: 94">
+    <div class="container">
 
 
- {% block content %}
- 
- <div id="homePage">
+{% for movie in movies_list_featured %}
 
-    <!-- ============ SPOTLIGHT HERO ============ -->
-    <header class="spot" id="spot">
-      <div class="container">
-        <div class="row align-items-center g-4 g-lg-5">
-          <div class="col-md-7">
-            <div class="spot-reason" id="spotReason"></div>
-            <h1 class="spot-title" id="spotTitle"></h1>
-            <div class="spot-meta" id="spotMeta"></div>
-            <div class="d-flex align-items-center gap-3 mb-3" id="spotScore"></div>
-            <p class="spot-overview" id="spotOverview"></p>
-            <div class="d-flex flex-wrap gap-2 mt-4">
-              <a class="btn btn-seat btn-lg px-4" id="spotReviews" href="#">Read reviews and rate</a>
-              <button type="button" class="btn btn-ghost btn-lg px-4" data-bs-toggle="modal" data-bs-target="#trailerModal" id="spotTrailer">
-                <i class="bi bi-play-fill" aria-hidden="true"></i> Watch trailer
-              </button>
+      <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-md-7">
+          <div class="spot-reason"><i class="bi bi-award-fill me-1" aria-hidden="true"></i>Staff pick</div>
+          <h1 class="spot-title">{{ movie.title }}</h1>
+          <div class="spot-meta">
+            <span>{{ movie.year }}</span><span>{{ movie.runtime_hour }}h {{ movie.runtime_minutes }}m</span><span>{{ movie.genres.all|join:", " }}</span>
+          </div>
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="spot-score">{{ movie.average_rating|floatformat:1 }}</span>
+            <div>
+              <span class="stars" aria-label="5.0 out of 5 stars">
+                <i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i>
+              </span>
+              <div class="small" style="color: rgba(255,255,255,.65)">from {{ movie.reviews.count }} member ratings</div>
             </div>
           </div>
-          <div class="col-md-5">
-            <a class="spot-poster" id="spotPoster" href="#" aria-hidden="true" tabindex="-1"></a>
+          <p class="spot-overview">{{ movie.overview }}</p>
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <a class="btn btn-seat btn-lg px-4" href="{% url 'movie_detail' movie.slug %}">Read reviews and rate</a>
+            <button type="button" class="btn btn-ghost btn-lg px-4" data-bs-toggle="modal" data-bs-target="#trailerModal">
+              <i class="bi bi-play-fill" aria-hidden="true"></i> Watch trailer
+            </button>
+          </div>
+        </div>
+        <div class="col-md-5">
+          <a class="spot-poster" href="{% url 'movie_detail' movie.slug %}" aria-hidden="true" tabindex="-1">
+            <div class="poster" style="--hue: 94">
+              <img src="{{ movie..url }}" alt="Poster for {{ movie.title }}">
+              <div class="poster-title">{{ movie.title }}</div>
+              <div class="poster-year">{{ movie.release_year }}</div>
+            </div>
+          </a>
+        </div>
+      </div>
+{{ movie.poster_url}}"
+{% endfor %}
+      
+
+      <!-- Featured this week -->
+      <div class="strip-head">
+        <h2>Featured this week</h2>
+        <p>Staff picks first, then the movies with the most reviews in the last 7 days</p>
+      </div>
+      <div class="spot-strip" role="group" aria-label="Featured this week">
+        
+      
+       {% for movie in movies_list_featured_weekly %}
+      
+        <a href="{% url 'movie_detail' movie.slug %}">
+          <div class="poster" style="--hue: 329" aria-hidden="true"><div class="poster-title">{{ movie.title }}</div><div class="poster-year">{{ movie.release_year }}</div></div>
+          <span class="strip-title">{{ movie.title }}</span>
+          <span class="strip-reason"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i> Trending: 1 review this week</span>
+        </a>
+
+
+        
+        {% endfor %}
+       
+      </div>
+    </div>
+  </header>
+
+  <!-- ================================================================
+       BROWSE: genre links + poster grids
+       The grids are filled by your view: movies_list, movies_list_action, movies_list_comedy
+       ================================================================ -->
+  <section class="browse" id="browse">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+          <h2 class="mb-1">Browse movies</h2>
+          <p class="text-slate mb-0">{{ movies_list|length }} movie{{ movies_list|length|pluralize }}</p>
+        </div>
+        <nav class="chips" aria-label="Jump to a genre">
+          <a class="chip" href="#browse" aria-current="true">All</a>
+          <a class="chip" href="#action">Action</a>
+          <a class="chip" href="#comedy">Comedy</a>
+        </nav>
+      </div>
+
+      <!-- All movies -->
+      <div class="row g-4 row-cols-2 row-cols-sm-3 row-cols-lg-5">
+        {% for movie in movies_list %}
+          <div class="col">
+            <a class="movie-link" href="{% url 'movie_detail' movie.slug %}">
+              <div class="poster" style="--hue: {% widthratio movie.id 1 47 %}" aria-hidden="true">
+                <div class="poster-title">{{ movie.title }}</div>
+                <div class="poster-year">{{ movie.year }}</div>
+              </div>
+              <h3>{{ movie.title }}</h3>
+              <div class="movie-meta">{{ movie.year }}</div>
+            </a>
+          </div>
+        {% empty %}
+          <p class="text-slate">No movies yet. Add some in the admin.</p>
+        {% endfor %}
+      </div>
+
+      <!-- Action -->
+      <h2 class="mt-5 mb-3" id="action">Action</h2>
+      <div class="row g-4 row-cols-2 row-cols-sm-3 row-cols-lg-5">
+        {% for movie in movies_list_action %}
+          <div class="col">
+            <a class="movie-link" href="{% url 'movie_detail' movie.slug %}">
+              <div class="poster" style="--hue: {% widthratio movie.id 1 47 %}" aria-hidden="true">
+                <div class="poster-title">{{ movie.title }}</div>
+                <div class="poster-year">{{ movie.year }}</div>
+              </div>
+              <h3>{{ movie.title }}</h3>
+              <div class="movie-meta">{{ movie.year }}</div>
+            </a>
+          </div>
+        {% empty %}
+          <p class="text-slate">No action movies yet.</p>
+        {% endfor %}
+      </div>
+
+      <!-- Comedy -->
+      <h2 class="mt-5 mb-3" id="comedy">Comedy</h2>
+      <div class="row g-4 row-cols-2 row-cols-sm-3 row-cols-lg-5">
+        {% for movie in movies_list_comedy %}
+          <div class="col">
+            <a class="movie-link" href="{% url 'movie_detail' movie.slug %}">
+              <div class="poster" style="--hue: {% widthratio movie.id 1 47 %}" aria-hidden="true">
+                <div class="poster-title">{{ movie.title }}</div>
+                <div class="poster-year">{{ movie.year }}</div>
+              </div>
+              <h3>{{ movie.title }}</h3>
+              <div class="movie-meta">{{ movie.year }}</div>
+            </a>
+          </div>
+        {% empty %}
+          <p class="text-slate">No comedies yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       TOP RATED + LATEST REVIEWS (sample content)
+       ================================================================ -->
+  <section class="lower" id="top-rated">
+    <div class="container">
+      <div class="row g-5">
+
+        <div class="col-lg-6">
+          <h2 class="mb-1">Top rated</h2>
+          <p class="text-slate">Ranked by the average of every member's rating.</p>
+          <ol class="list-unstyled mb-0">
+            <li class="rank-item">
+              <span class="rank-num">1</span>
+              <div class="poster poster-sm" style="--hue: 94" aria-hidden="true"><div class="poster-title">Spirited Away</div><div class="poster-year">2001</div></div>
+              <div class="flex-grow-1">
+                <a href="{% url 'movie_detail' 'spirited-away-2001' %}">Spirited Away</a>
+                <div class="movie-meta">2001, Animation and Fantasy</div>
+              </div>
+              <div class="text-end">
+                <span class="stars" aria-label="5.0 out of 5 stars"><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i></span>
+                <div class="movie-meta">5.0 from 2 ratings</div>
+              </div>
+            </li>
+            <li class="rank-item">
+              <span class="rank-num">2</span>
+              <div class="poster poster-sm" style="--hue: 141" aria-hidden="true"><div class="poster-title">The Matrix</div><div class="poster-year">1999</div></div>
+              <div class="flex-grow-1">
+                <a href="{% url 'movie_detail' 'the-matrix-1999' %}">The Matrix</a>
+                <div class="movie-meta">1999, Sci-Fi and Action</div>
+              </div>
+              <div class="text-end">
+                <span class="stars" aria-label="5.0 out of 5 stars"><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i></span>
+                <div class="movie-meta">5.0 from 1 rating</div>
+              </div>
+            </li>
+            <li class="rank-item">
+              <span class="rank-num">3</span>
+              <div class="poster poster-sm" style="--hue: 329" aria-hidden="true"><div class="poster-title">Coco</div><div class="poster-year">2017</div></div>
+              <div class="flex-grow-1">
+                <a href="{% url 'movie_detail' 'coco-2017' %}">Coco</a>
+                <div class="movie-meta">2017, Animation and Family</div>
+              </div>
+              <div class="text-end">
+                <span class="stars" aria-label="5.0 out of 5 stars"><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i></span>
+                <div class="movie-meta">5.0 from 1 rating</div>
+              </div>
+            </li>
+            <li class="rank-item">
+              <span class="rank-num">4</span>
+              <div class="poster poster-sm" style="--hue: 47" aria-hidden="true"><div class="poster-title">Inception</div><div class="poster-year">2010</div></div>
+              <div class="flex-grow-1">
+                <a href="{% url 'movie_detail' 'inception-2010' %}">Inception</a>
+                <div class="movie-meta">2010, Sci-Fi and Thriller</div>
+              </div>
+              <div class="text-end">
+                <span class="stars" aria-label="4.5 out of 5 stars"><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-half" aria-hidden="true"></i></span>
+                <div class="movie-meta">4.5 from 2 ratings</div>
+              </div>
+            </li>
+            <li class="rank-item">
+              <span class="rank-num">5</span>
+              <div class="poster poster-sm" style="--hue: 188" aria-hidden="true"><div class="poster-title">Parasite</div><div class="poster-year">2019</div></div>
+              <div class="flex-grow-1">
+                <a href="{% url 'movie_detail' 'parasite-2019' %}">Parasite</a>
+                <div class="movie-meta">2019, Thriller and Drama</div>
+              </div>
+              <div class="text-end">
+                <span class="stars" aria-label="4.5 out of 5 stars"><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-half" aria-hidden="true"></i></span>
+                <div class="movie-meta">4.5 from 2 ratings</div>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="col-lg-6">
+          <h2 class="mb-1">Latest reviews</h2>
+          <p class="text-slate">What members wrote most recently.</p>
+
+          <div class="quote">
+            <span class="stars" aria-label="5 out of 5 stars"><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i></span>
+            <p>"Bring tissues. The last song got the whole room."</p>
+            <small><strong>maya</strong> on <a href="{% url 'movie_detail' 'coco-2017' %}">Coco</a>, Dec 7</small>
+          </div>
+          <div class="quote">
+            <span class="stars" aria-label="4 out of 5 stars"><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star" aria-hidden="true"></i></span>
+            <p>"The docking scene alone is worth it."</p>
+            <small><strong>sam</strong> on <a href="{% url 'movie_detail' 'interstellar-2014' %}">Interstellar</a>, Dec 7</small>
+          </div>
+          <div class="quote">
+            <span class="stars" aria-label="3 out of 5 stars"><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star" aria-hidden="true"></i><i class="bi bi-star" aria-hidden="true"></i></span>
+            <p>"Great music, slow middle."</p>
+            <small><strong>maya</strong> on <a href="{% url 'movie_detail' 'la-la-land-2016' %}">La La Land</a>, Dec 7</small>
+          </div>
+          <div class="quote">
+            <span class="stars" aria-label="5 out of 5 stars"><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i></span>
+            <p>"Funny, then terrifying. The tone shifts are incredible."</p>
+            <small><strong>sam</strong> on <a href="{% url 'movie_detail' 'parasite-2019' %}">Parasite</a>, Dec 6</small>
           </div>
         </div>
 
-        <!-- Featured this week: staff picks, then trending (see featuredThisWeek() in the script) -->
-        <div class="strip-head">
-          <h2>Featured this week</h2>
-          <p>Staff picks first, then the movies with the most reviews in the last 7 days</p>
-        </div>
-        <div class="spot-strip" id="spotStrip" role="group" aria-label="Featured this week"></div>
       </div>
-    </header>
-
-    <!-- ============ BROWSE: filter chips + poster grid ============ -->
-    <section class="browse" id="browse">
-      <div class="container">
-        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-          <div>
-            <h2 class="mb-1">Browse movies</h2>
-            <p class="text-slate mb-0" id="resultCount"></p>
-          </div>
-          <div class="chips" id="genreChips" aria-label="Filter by genre"></div>
-        </div>
-        <div class="row g-4 row-cols-2 row-cols-sm-3 row-cols-lg-5" id="movieGrid"></div>
-      </div>
-    </section>
-
-    <!-- ============ TOP RATED + LATEST REVIEWS ============ -->
-    <section class="lower" id="top-rated">
-      <div class="container">
-        <div class="row g-5">
-          <div class="col-lg-6">
-            <h2 class="mb-1">Top rated</h2>
-            <p class="text-slate">Ranked by the average of every member's rating.</p>
-            <ol class="list-unstyled mb-0" id="topList"></ol>
-          </div>
-          <div class="col-lg-6">
-            <h2 class="mb-1">Latest reviews</h2>
-            <p class="text-slate">What members wrote most recently.</p>
-            <div id="latestReviews"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
-  {% endblock %}
-  
+    </div>
+  </section>
+</div>
+{% endblock %}
