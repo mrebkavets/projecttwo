@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}{{ movie.title }} ({{ movie.year }}) — MovieSite{% endblock %}
+
+{% block content %}
+<header class="detail-head">
+  <div class="container">
+    <nav aria-label="Breadcrumb"><ol class="breadcrumb small mb-4"><li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li><li class="breadcrumb-item"><a href="{% url 'movie_catalog' %}">Movies</a></li><li class="breadcrumb-item active" aria-current="page">{{ movie.title }}</li></ol></nav>
+    <div class="row g-4 g-lg-5 align-items-center">
+      <div class="col-6 col-md-3">
+        <div class="poster" style="--hue: {{ movie.poster_hue }}">
+          {% if movie.poster_url %}<img src="{{ movie.poster_url.url }}" alt="Poster for {{ movie.title }}" onerror="this.hidden=true; this.nextElementSibling.hidden=false">{% endif %}
+          <div class="poster-title" {% if movie.poster_url %}hidden{% endif %}>{{ movie.title }}</div><div class="poster-year" {% if movie.poster_url %}hidden{% endif %}>{{ movie.year }}</div>
+        </div>
+      </div>
+      <div class="col-md-9">
+        <p class="spot-reason mb-2">{{ movie.genres.all|join:", " }}</p>
+        <h1 class="detail-title mb-0">{{ movie.title }}</h1>
+        <div class="facts"><span>{{ movie.year }}</span>{% if movie.runtime_display %}<span>{{ movie.runtime_display }}</span>{% endif %}</div>
+        {% if movie.average_rating %}<div class="d-flex align-items-center gap-3 mb-3"><span class="score-big">{{ movie.average_rating|floatformat:1 }}</span><span class="stars"><i class="bi bi-star-fill" aria-hidden="true"></i></span><span class="text-white-50">{{ movie.review_count }} rating{{ movie.review_count|pluralize }}</span></div>{% else %}<p class="text-white-50">No ratings yet. Be the first to share your opinion.</p>{% endif %}
+        {% if movie.overview %}<p class="spot-overview">{{ movie.overview }}</p>{% endif %}
+        {% if movie.trailer_url %}<a class="btn btn-ghost" href="{{ movie.trailer_url }}" target="_blank" rel="noopener">Watch trailer <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i></a>{% endif %}
+      </div>
+    </div>
+  </div>
+</header>
+<main class="detail-body"><div class="container"><div class="panel">
+  <section class="rate-panel mb-4" id="rate">
+    <h2 class="mb-2">{% if user.is_authenticated and review_form.instance.pk %}Update your rating{% else %}Rate this movie{% endif %}</h2>
+    {% if user.is_authenticated %}
+      <p class="text-slate">Choose a rating from 1 to 5 stars. Your review is optional.</p>
+      <form method="post" action="{% url 'movie_detail' movie.slug %}#rate">
+        {% csrf_token %}
+        <fieldset class="mb-3">
+          <legend class="form-label fw-bold">Your rating</legend>
+          <div class="rating-options" role="radiogroup" aria-label="Your rating">
+            {% for value, label in review_form.rating.field.choices %}
+              <label class="rating-option" for="rating-{{ value }}">
+                <input id="rating-{{ value }}" type="radio" name="rating" value="{{ value }}" {% if review_form.rating.value|stringformat:"s" == value|stringformat:"s" %}checked{% endif %} required>
+                <span>{{ value }} <i class="bi bi-star-fill" aria-hidden="true"></i></span>
+              </label>
+            {% endfor %}
+          </div>
+          {% for error in review_form.rating.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </fieldset>
+        <div class="mb-3">
+          <label class="form-label fw-bold" for="id_comment">Your review <span class="fw-normal text-slate">(optional)</span></label>
+          {{ review_form.comment }}
+          {% for error in review_form.comment.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <button class="btn btn-seat" type="submit">{% if review_form.instance.pk %}Save rating{% else %}Post rating{% endif %}</button>
+      </form>
+    {% else %}
+      <p class="text-slate">Log in to rate this movie and share a review.</p>
+      <a class="btn btn-seat" href="{% url 'login' %}?next={{ request.path }}">Log in to rate</a>
+    {% endif %}
+  </section>
+  <h2 class="mb-3">Member reviews</h2>
+  {% for review in movie.reviews.all %}
+    <article class="review"><div class="avatar" aria-hidden="true">{{ review.user.username|first|upper }}</div><div><div><strong>{{ review.user.username }}</strong> <span class="stars" aria-label="{{ review.rating }} out of 5 stars">{% for star in "12345" %}{% if forloop.counter <= review.rating %}<i class="bi bi-star-fill" aria-hidden="true"></i>{% else %}<i class="bi bi-star" aria-hidden="true"></i>{% endif %}{% endfor %}</span></div><div class="small text-slate">{{ review.created_at|date:"M j, Y" }}</div>{% if review.comment %}<p class="mb-0 mt-2">{{ review.comment }}</p>{% endif %}</div></article>
+  {% empty %}<p class="text-slate mb-0">No reviews yet.</p>{% endfor %}
+</div></div></main>
+{% endblock %}

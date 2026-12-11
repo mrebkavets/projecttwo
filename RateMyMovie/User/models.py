@@ -48,7 +48,7 @@ class Movie(models.Model):
         return f"{self.title} ({self.year})"
 
     def get_absolute_url(self):
-        return reverse("movie_detail", args=[self.id])
+        return reverse("movie_detail", args=[self.slug])
 
     @property
     def runtime_display(self):
@@ -62,6 +62,7 @@ class Movie(models.Model):
     def poster_hue(self):
         """A color (0-359) for the placeholder poster when there is no poster_url."""
         return (self.id * 47) % 360
+
 
 
 class Review(models.Model):

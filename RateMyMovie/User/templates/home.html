@@ -1,74 +1,101 @@
 {% extends "base.html" %}
-{% load static %}
 
-
-
- {% block content %}
- 
- <div id="homePage">
-
-    <!-- ============ SPOTLIGHT HERO ============ -->
-    <header class="spot" id="spot">
-      <div class="container">
-        <div class="row align-items-center g-4 g-lg-5">
-          <div class="col-md-7">
-            <div class="spot-reason" id="spotReason"></div>
-            <h1 class="spot-title" id="spotTitle"></h1>
-            <div class="spot-meta" id="spotMeta"></div>
-            <div class="d-flex align-items-center gap-3 mb-3" id="spotScore"></div>
-            <p class="spot-overview" id="spotOverview"></p>
-            <div class="d-flex flex-wrap gap-2 mt-4">
-              <a class="btn btn-seat btn-lg px-4" id="spotReviews" href="#">Read reviews and rate</a>
-              <button type="button" class="btn btn-ghost btn-lg px-4" data-bs-toggle="modal" data-bs-target="#trailerModal" id="spotTrailer">
-                <i class="bi bi-play-fill" aria-hidden="true"></i> Watch trailer
-              </button>
+{% block content %}
+<header class="spot">
+  <div class="container">
+    {% if featured_movie %}
+      <div class="row align-items-center g-5">
+        <div class="col-md-7">
+          <div class="spot-reason"><i class="bi bi-award-fill me-1" aria-hidden="true"></i>Staff pick</div>
+          <h1 class="spot-title">{{ featured_movie.title }}</h1>
+          <div class="spot-meta">
+            <span>{{ featured_movie.year }}</span>
+            {% if featured_movie.runtime_display %}<span>{{ featured_movie.runtime_display }}</span>{% endif %}
+            <span>{{ featured_movie.genres.all|join:", " }}</span>
+          </div>
+          {% if featured_movie.review_count %}
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <span class="spot-score">{{ featured_movie.average_rating|floatformat:1 }}</span>
+              <div><span class="stars" aria-label="Rated {{ featured_movie.average_rating|floatformat:1 }} out of 5"><i class="bi bi-star-fill" aria-hidden="true"></i></span>
+                <div class="small text-white-50">{{ featured_movie.review_count }} member rating{{ featured_movie.review_count|pluralize }}</div>
+              </div>
             </div>
-          </div>
-          <div class="col-md-5">
-            <a class="spot-poster" id="spotPoster" href="#" aria-hidden="true" tabindex="-1"></a>
-          </div>
+          {% else %}<p class="text-white-50">Be the first to rate this movie.</p>{% endif %}
+          {% if featured_movie.overview %}<p class="spot-overview">{{ featured_movie.overview|truncatewords:38 }}</p>{% endif %}
+          <a class="btn btn-seat btn-lg px-4" href="{% url 'movie_detail' featured_movie.slug %}#rate">Rate this movie</a>
         </div>
-
-        <!-- Featured this week: staff picks, then trending (see featuredThisWeek() in the script) -->
-        <div class="strip-head">
-          <h2>Featured this week</h2>
-          <p>Staff picks first, then the movies with the most reviews in the last 7 days</p>
-        </div>
-        <div class="spot-strip" id="spotStrip" role="group" aria-label="Featured this week"></div>
-      </div>
-    </header>
-
-    <!-- ============ BROWSE: filter chips + poster grid ============ -->
-    <section class="browse" id="browse">
-      <div class="container">
-        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-          <div>
-            <h2 class="mb-1">Browse movies</h2>
-            <p class="text-slate mb-0" id="resultCount"></p>
-          </div>
-          <div class="chips" id="genreChips" aria-label="Filter by genre"></div>
-        </div>
-        <div class="row g-4 row-cols-2 row-cols-sm-3 row-cols-lg-5" id="movieGrid"></div>
-      </div>
-    </section>
-
-    <!-- ============ TOP RATED + LATEST REVIEWS ============ -->
-    <section class="lower" id="top-rated">
-      <div class="container">
-        <div class="row g-5">
-          <div class="col-lg-6">
-            <h2 class="mb-1">Top rated</h2>
-            <p class="text-slate">Ranked by the average of every member's rating.</p>
-            <ol class="list-unstyled mb-0" id="topList"></ol>
-          </div>
-          <div class="col-lg-6">
-            <h2 class="mb-1">Latest reviews</h2>
-            <p class="text-slate">What members wrote most recently.</p>
-            <div id="latestReviews"></div>
-          </div>
+        <div class="col-md-5">
+          <a class="spot-poster" href="{% url 'movie_detail' featured_movie.slug %}" aria-label="View {{ featured_movie.title }}">
+            <div class="poster" style="--hue: {{ featured_movie.poster_hue }}">
+              {% if featured_movie.poster_url %}<img src="{{ featured_movie.poster_url.url }}" alt="Poster for {{ featured_movie.title }}" loading="eager" onerror="this.hidden=true; this.nextElementSibling.hidden=false">{% endif %}
+              <div class="poster-title" {% if featured_movie.poster_url %}hidden{% endif %}>{{ featured_movie.title }}</div><div class="poster-year" {% if featured_movie.poster_url %}hidden{% endif %}>{{ featured_movie.year }}</div>
+            </div>
+          </a>
         </div>
       </div>
-    </section>
+    {% else %}
+      <div class="py-5">
+        <p class="spot-reason"><i class="bi bi-camera-reels-fill me-1" aria-hidden="true"></i>MovieSite</p>
+        <h1 class="spot-title">Find your next film.</h1>
+        <p class="spot-overview">Browse the collection, share a rating, and see what other movie fans think.</p>
+        <a class="btn btn-seat btn-lg px-4" href="{% url 'movie_catalog' %}">Browse the catalog</a>
+      </div>
+    {% endif %}
+
+    {% if featured_movies %}
+      <div class="strip-head"><h2>Staff picks</h2><p>Handpicked films worth adding to your list</p></div>
+      <div class="spot-strip" aria-label="Staff picks">
+        {% for movie in featured_movies %}
+          <a href="{% url 'movie_detail' movie.slug %}" aria-label="Explore {{ movie.title }}">
+            <div class="poster" style="--hue: {{ movie.poster_hue }}">
+              {% if movie.poster_url %}<img src="{{ movie.poster_url.url }}" alt="Poster for {{ movie.title }}" loading="lazy" onerror="this.hidden=true; this.nextElementSibling.hidden=false">{% endif %}
+              <div class="poster-title" {% if movie.poster_url %}hidden{% endif %}>{{ movie.title }}</div><div class="poster-year" {% if movie.poster_url %}hidden{% endif %}>{{ movie.year }}</div>
+            </div>
+            <span class="strip-title">{{ movie.title }}</span>
+            <span class="strip-meta">{{ movie.year }}{% if movie.average_rating %} · ★ {{ movie.average_rating|floatformat:1 }}{% endif %}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
   </div>
-  {% endblock %}
-  
+</header>
+
+<main>
+  <section class="rate-section" id="rate-a-movie">
+    <div class="container">
+      <div class="section-heading">
+        <div><p class="section-kicker">YOUR TURN</p><h2>Watched something good?</h2><p class="text-slate mb-0">Give a movie a rating and help the next fan decide what to watch.</p></div>
+        <a class="btn btn-seat" href="{% url 'movie_catalog' %}">Pick any movie <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+      </div>
+      {% if movies_to_rate %}
+        <div class="row g-3 mt-2">
+          {% for movie in movies_to_rate %}
+            <div class="col-md-4">
+              <article class="rate-card">
+                <div class="poster poster-small" style="--hue: {{ movie.poster_hue }}">
+                  {% if movie.poster_url %}<img src="{{ movie.poster_url.url }}" alt="Poster for {{ movie.title }}" loading="lazy" onerror="this.hidden=true; this.nextElementSibling.hidden=false">{% endif %}
+                  <div class="poster-title" {% if movie.poster_url %}hidden{% endif %}>{{ movie.title }}</div><div class="poster-year" {% if movie.poster_url %}hidden{% endif %}>{{ movie.year }}</div>
+                </div>
+                <div class="rate-card-copy"><h3>{{ movie.title }}</h3><p class="movie-meta">{{ movie.year }}{% if movie.review_count %} · {{ movie.review_count }} rating{{ movie.review_count|pluralize }}{% else %} · No ratings yet{% endif %}</p>
+                  <a class="rate-link" href="{% url 'movie_detail' movie.slug %}#rate">Rate this movie <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </div>
+              </article>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        {% if movie_count %}<p class="text-slate mt-4">You’ve rated every movie in the collection. <a href="{% url 'movie_catalog' %}">Browse the catalog</a> to see what’s new.</p>{% else %}<p class="text-slate mt-4">The catalog is empty right now. Add movies in the admin to get started.</p>{% endif %}
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="catalog-prompt">
+    <div class="container">
+      <div class="catalog-prompt-card">
+        <div><p class="section-kicker">THE FULL COLLECTION</p><h2>Looking for something specific?</h2><p class="mb-0">Browse {{ movie_count }} movies, search by title, and open any film to rate it or read member reviews.</p></div>
+        <a class="btn btn-seat btn-lg" href="{% url 'movie_catalog' %}">Browse all movies <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}

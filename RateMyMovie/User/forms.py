@@ -2,6 +2,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import get_user_model
+from .models import Review
 
 User = get_user_model()
 
@@ -29,3 +30,17 @@ class SignUpForm(UserCreationForm):
             )
 
         return email
+
+
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ["rating", "comment"]
+        widgets = {
+            "rating": forms.RadioSelect,
+            "comment": forms.Textarea(attrs={
+                "rows": 4,
+                "placeholder": "What did you think of the movie?",
+                "class": "form-control",
+            }),
+        }
